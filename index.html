@@ -1,89 +1,144 @@
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-     <link rel="stylesheet" type="text/css" href="style.css">
-     <script src="cats.js"></script>
-    <title>Home Page</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Mohammad Aldaqqa — Senior Software Engineer</title>
+  <meta name="description" content="Mohammad Aldaqqa is a senior software engineer and acting team leader in Amman, Jordan, building payment systems and backend integrations at MadfoatCom.">
+  <link rel="icon" href="assets/ma.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="portfolio.js"></script>
 </head>
-<body >
-
-    <div class="HeaderList">
-            
-        <ul class="mainlist">
-            <li><a href = "/Index.html">Home</a></li>
-            <li><a href = "/Adopt.html">Adopt</a></li>
-            <li><a href = "#">About Us</a></li>
-        </ul>
-</div>
-
-    <div class="container">
-        <div class="row">
-            <div class="col-12 text-center p-3">
-                <a href="index.html"><p class="display-2">Cat Webite</p></a>
-            </div>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.5 1.5h-17a2 2 0 0 0-2 2v17a2 2 0 0 0 2 2h17a2 2 0 0 0 2-2v-17a2 2 0 0 0-2-2ZM8 19.3H4.8V9.2H8ZM6.4 7.8a1.85 1.85 0 1 1 .01-3.7 1.85 1.85 0 0 1-.01 3.7Zm13 11.5h-3.2v-5.1c0-1.3-.2-2.5-1.7-2.5-1.6 0-1.9 1.2-1.9 2.5v5.1H9.5V9.2h3v1.4h.1c.4-.8 1.5-1.7 3-1.7 3.3 0 3.8 2.2 3.8 5Z"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8m0 0c0-5 12 0 12-8"/></symbol>
+  </svg>
+  <main id="intro">
+    <div class="stage">
+      <div class="scene" aria-hidden="true">
+        <img class="desk" src="assets/desk.webp" alt="" width="1491" height="1055">
+        <img class="frames" src="assets/orbit.webp" alt="" hidden>
+        <div class="portrait">
+          <img src="assets/portrait.jpg" fetchpriority="high" width="710" height="1003" alt="">
+          <canvas class="turn" width="568" height="802"></canvas>
+          <svg class="orbit" viewBox="0 0 710 1003" fill="none">
+            <defs>
+              <linearGradient id="blue" x1="0" x2="1" y1="1" y2="0">
+                <stop stop-color="#326afe" stop-opacity="0"/>
+                <stop offset=".36" stop-color="#407bff" stop-opacity=".7"/>
+                <stop offset=".7" stop-color="#407bff" stop-opacity=".24"/>
+                <stop offset="1" stop-color="#659bff"/>
+              </linearGradient>
+              <radialGradient id="light">
+                <stop stop-color="#347aff" stop-opacity=".7"/><stop offset="1" stop-color="#1459ff" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="silhouette">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M-500-200H1400V1300H-500Z M0 858 46 790 160 724 251 682 251 634 218 562 199 482 210 441 Q213 295 341 294 Q472 289 478 481 L489 483 476 550 455 574 437 637 437 678 514 711 647 765 710 880 710 1050 0 1050Z"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#silhouette)">
+              <g transform="rotate(-32 356 591)" stroke="url(#blue)">
+                <ellipse cx="356" cy="591" rx="438" ry="144" opacity=".84" stroke-width=".85"/>
+                <ellipse cx="356" cy="591" rx="462" ry="163" opacity=".35" stroke-width=".7"/>
+                <ellipse cx="356" cy="591" rx="487" ry="183" opacity=".19" stroke-width=".65"/>
+                <circle cx="695" cy="499.8" r="25" fill="url(#light)" stroke="none"/>
+                <circle cx="695" cy="499.8" r="3.4" fill="#8bb4ff"/>
+                <circle cx="-68" cy="655.7" r="2.2" fill="#558eff"/>
+              </g>
+            </g>
+          </svg>
         </div>
-    </div>
-    <hr>
-    <div class="container">
-        <div class="row mt-5">
-            <div class="col-lg-3 col-md-4 col-6 mt-3">
-                <div id="image"></div>
-                <h5 id="id" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
-            <div class="col-lg-3 col-md-4 col-6 mt-3">
-                <div id="image1"></div>
-                <h5 id="id1" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
-            <div class="col-lg-3 col-md-4 col-6 mt-3">
-                <div id="image2"></div>
-                <h5 id="id2" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
-            <div class="col-lg-3 col-md-4 col-6 mt-3">
-                <div id="image3"></div>
-                <h5 id="id3" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
-            <div class="col-lg-3 col-md-4 col-6 mt-5">
-                <div id="image4"></div>
-                <h5 id="id4" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
-            <div class="col-lg-3 col-md-4 col-6 mt-5">
-                <div id="image5"></div>
-                <h5 id="id5" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
-            <div class="col-lg-3 col-md-4 col-6 mt-5">
-                <div id="image6"></div>
-                <h5 id="id6" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
-            <div class="col-lg-3 col-md-4 col-6 mt-5">
-                <div id="image7"></div>
-                <h5 id="id7" class="title"></h5>
-                <p class="desc">Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime explicabo vero maiores, </p>
-                <a href="Adopt.html" class="btn btn-primary">Adopt This Cat</a>
-            </div>
+      </div>
+      <div class="hero">
+        <header>
+          <a href="#intro" class="mark" aria-label="Mohammad Aldaqqa — back to top"><img src="assets/ma.svg" alt="" width="56" height="32"></a>
+          <nav aria-label="Portfolio">
+            <a href="#intro" aria-current="page">Intro</a>
+            <a href="#experience">Experience</a>
+            <a href="#skills">Skills</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <a class="pdf" href="Mohammad-Aldaqqa-Resume.pdf" download="Mohammad-Aldaqqa-Resume.pdf">Résumé <svg><use href="#download"/></svg></a>
+        </header>
+        <div class="identity">
+          <div class="prompt"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="m2 3 8 8-8 8m11-1h12"/></svg>Hello, I'm</div>
+          <h1>Mohammad<br>Aldaqqa<span>.</span></h1>
+          <p>Senior Software Engineer</p>
+          <p>Acting Team Lead at MadfoatCom</p>
         </div>
+        <footer>
+          <a class="explore" href="#profile"><span><svg><use href="#down"/></svg></span>Scroll to explore</a>
+          <div class="social">
+            <a href="https://www.linkedin.com/in/mohammad-aldaqqa/" aria-label="Mohammad on LinkedIn" target="_blank" rel="noopener"><svg><use href="#linkedin"/></svg></a>
+            <a href="mailto:mohaldaqqa@gmail.com" aria-label="Email Mohammad"><svg><use href="#mail"/></svg></a>
+          </div>
+        </footer>
+      </div>
+      <div class="machine" aria-hidden="true">
+        <div class="reflection"></div>
+        <div class="base-edge"></div>
+        <div class="keyboard"></div>
+        <div class="bezel"></div>
+        <div class="cover"><img src="assets/ma.svg" alt=""></div>
+        <div class="lid-edge"></div>
+      </div>
+      <section class="ide" aria-label="Interactive résumé" inert>
+        <div class="toolbar">
+          <a href="#intro" class="mark" aria-label="Return to portrait"><img src="assets/ma.svg" alt="" width="40" height="24"></a>
+          <span class="workspace">mohammad-aldaqqa / portfolio</span>
+          <a class="pdf" href="Mohammad-Aldaqqa-Resume.pdf" download="Mohammad-Aldaqqa-Resume.pdf">Résumé <svg><use href="#download"/></svg></a>
+        </div>
+        <div class="workbench">
+          <aside>
+            <div class="caption">Explorer</div>
+            <div class="folder">Portfolio</div>
+            <div class="filename"><b>TS</b>resume.ts</div>
+            <nav aria-label="Résumé outline" id="outline"></nav>
+          </aside>
+          <div class="document">
+            <div class="tabs">
+              <div class="filename"><b>TS</b>resume.ts</div>
+              <select aria-label="Jump to section" id="jump"></select>
+              <a class="top" href="#intro">Back to top <svg><use href="#down"/></svg></a>
+            </div>
+            <div class="viewport">
+              <div class="paper" aria-hidden="true"></div>
+            </div>
+            <div class="connect" inert>
+              <a class="email" href="mailto:mohaldaqqa@gmail.com">mohaldaqqa@gmail.com <svg><use href="#out"/></svg></a>
+              <a href="https://www.linkedin.com/in/mohammad-aldaqqa/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="status">
+          <span><svg><use href="#branch"/></svg>main</span>
+          <span id="position"></span><span class="language">TypeScript</span>
+          <span class="hint">Scroll to type <svg><use href="#down"/></svg></span>
+          <div class="progress"></div>
+        </div>
+      </section>
     </div>
-    
-
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49"
-        crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy"
-        crossorigin="anonymous"></script>
+    <article class="reader" aria-label="Résumé"></article>
+    <section class="outro" aria-label="Get in touch">
+      <div class="farewell">
+        <div class="prompt"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="m2 3 8 8-8 8m11-1h12"/></svg>Thanks for visiting</div>
+        <h2>Let’s talk<span>.</span></h2>
+        <div class="links">
+          <a href="mailto:mohaldaqqa@gmail.com">mohaldaqqa@gmail.com <svg><use href="#out"/></svg></a>
+          <a href="https://www.linkedin.com/in/mohammad-aldaqqa/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
+        </div>
+        <a class="pdf resume-download" href="Mohammad-Aldaqqa-Resume.pdf" download="Mohammad-Aldaqqa-Resume.pdf">Download résumé <svg><use href="#download"/></svg></a>
+      </div>
+      <a class="restart" href="#intro">Back to top <svg><use href="#down"/></svg></a>
+      <p class="visitors" id="visitors"></p>
+    </section>
+  </main>
+  <noscript><style>.hero nav,.explore{display:none}header{justify-content:space-between}</style></noscript>
 </body>
 </html>
