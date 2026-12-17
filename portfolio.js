@@ -93,7 +93,7 @@ const portrait = $(".portrait"), desk = $(".desk");
 const identity = $(".identity"), scene = $(".scene"), orbit = $(".orbit");
 const frames = $(".frames"), turn = $(".turn"), surface = turn.getContext("2d");
 const machine = $(".machine"), keyboard = $(".keyboard"), bezel = $(".bezel");
-const cover = $(".cover"), lidEdge = $(".lid-edge"), baseEdge = $(".base-edge");
+const cover = $(".cover"), lidEdge = $(".lid-edge"), baseEdge = $(".base-edge"), lidRim = $(".lid-rim");
 const reflection = $(".reflection"), outro = $(".outro");
 const ide = $(".ide"), viewport = $(".viewport"), paper = $(".paper");
 const outline = $("#outline"), jump = $("#jump"), connect = $(".connect");
@@ -344,12 +344,21 @@ function closeLaptop(p) {
     const size = scale / (1 - 630 * Math.sin(rad) / 3200);
     return move(cx - 500 * size, cy + (630 * Math.cos(rad) - offset) * size, size);
   };
+  // The thickness is a copy of the plane pushed down behind it, so it shares the
+  // plane's perspective and rounded corners and only shows below its front edge.
+  const rim = (a, thickness) => {
+    const rad = a * Math.PI / 180;
+    const size = scale / (1 - 630 * Math.sin(rad) / 3200);
+    return `translateY(${thickness * Math.sin(rad) * size}px) ${plane(a)} translateY(510px)`;
+  };
   keyboard.style.transform = plane(deckAngle);
-  baseEdge.style.transform = edge(deckAngle, 7);
+  baseEdge.style.transform = rim(deckAngle, 12);
   bezel.style.transform = lid;
   cover.style.transform = plane(180 - angle);
+  lidRim.style.transform = rim(180 - angle, 6);
+  lidRim.style.opacity = interval(angle, 91.5, 92.5);
   lidEdge.style.transform = edge(180 - angle, 6);
-  lidEdge.style.opacity = interval(angle, 65, 89);
+  lidEdge.style.opacity = interval(angle, 65, 89) * (1 - interval(angle, 92.5, 93.5));
   reflection.style.transform = move(cx - 850 * scale, cy + 90 * scale, scale) + " scaleX(1.7)";
   const ratio = Math.min(1 / scale, Math.max(960 / width, 580 / height));
   // Keep the last lines, not the top of the file, in view on portrait screens.
