@@ -157,6 +157,13 @@ let width, height, unit, cameraEnd, codeEnd, total, viewHeight, lineHeight, pane
 let lastRow, currentChapter, lastStep = -1, frame = 0, knots = [], rewinding = 0, interrupt;
 const steps = [];
 
+// A fast fling must not skip the story. The picture trails the scroll position by
+// a fraction of a second, and the camera and the closing never play faster than
+// `play` units a second (a full camera move lasts at least 2.4 s). The typed
+// résumé may go faster. Links and "Back to top" still land exactly.
+const lag = .08, play = 1.2, skim = 8;
+let shown = 0, shownAt = 0, snap = true, calm = Infinity;
+
 // Measure only on layout changes. Cache the caret on each side of soft wraps
 // so forward and reverse scrubbing use the exact same typesetting.
 function measureCode() {
@@ -358,10 +365,28 @@ function closeLaptop(p) {
   setInert(outro, reveal < .05);
 }
 
+// The scroll position the picture is drawn from.
+function follow(target) {
+  const now = performance.now(), elapsed = now - shownAt;
+  shownAt = now;
+  // The first scroll after loading may be the browser restoring the last visit.
+  if (snap || rewinding || now < calm) {
+    snap = false;
+    return shown = target;
+  }
+  // A slow frame or a long idle pauses the story instead of skipping part of it.
+  const seconds = elapsed > 120 ? 1 / 60 : Math.min(elapsed, 50) / 1000;
+  const reach = (shown >= cameraEnd && shown < codeEnd ? skim : play) * unit * seconds;
+  const step = (target - shown) * (1 - Math.exp(-seconds / lag));
+  return shown = Math.abs(target - shown) < .5 ? target : shown + Math.max(-reach, Math.min(reach, step));
+}
+
 function render() {
+  cancelAnimationFrame(frame);
   frame = 0;
   if (reduced.matches) return;
-  const y = Math.min(total, Math.max(0, window.scrollY));
+  const target = Math.min(total, Math.max(0, window.scrollY));
+  const y = follow(target);
   const t = y >= cameraEnd - 1 ? 2.85 : y / unit;
   const finish = interval(y, codeEnd, total - 1);
   const wasClosing = machine.style.visibility === "visible";
@@ -383,6 +408,7 @@ function render() {
   const amount = t < 2.85 ? preview * interval(t, .95, 2.85)
     : mix(preview, 1, interval(y, cameraEnd, codeEnd));
   showCode(amount);
+  if (y !== target) frame = requestAnimationFrame(render);
 }
 
 function goTo(id, smooth = false) {
@@ -403,7 +429,9 @@ function goTo(id, smooth = false) {
     const fraction = clamp((rows[row].end - start) / (steps.length - 1 - start));
     destination = id === "contact" ? codeEnd : mix(cameraEnd, codeEnd, fraction);
   }
+  snap = !smooth;
   window.scrollTo({ top: destination, behavior: smooth ? "smooth" : "instant" });
+  if (snap) render();
 }
 
 // Map scroll position to and from rewind progress. Each act gets screen time
@@ -420,10 +448,12 @@ function through(value, from, to) {
 // The clock advances at most 50 ms per frame, so a slow frame pauses the
 // story instead of skipping part of it.
 function rewind() {
-  const from = window.scrollY, progress = through(from, 0, 1);
+  const progress = through(shown, 0, 1);
   if (progress < .001) return window.scrollTo(0, 0);
+  // The picture may still be catching up with the scroll, so start from what is on screen.
+  window.scrollTo(0, shown);
   const duration = 2200 * Math.sqrt(progress);
-  let elapsed = 0, previous, last = from;
+  let elapsed = 0, previous, last = window.scrollY;
   const step = now => {
     if (Math.abs(window.scrollY - last) > 2) return stopRewind();
     elapsed += previous === undefined ? 1000 / 60 : Math.min(50, now - previous);
@@ -458,12 +488,15 @@ function layout() {
   ide.inert = true;
   ide.style.transform = paper.style.transform = "none";
   if (plain) {
+    snap = true;
     main.style.height = "";
     for (const el of [hero, portrait, identity, orbit, scene, outro]) el.removeAttribute("style");
     outro.inert = false;
     return;
   }
   const reflow = width !== stage.clientWidth || !steps.length;
+  // A new layout moves every position, so draw straight from the scroll position.
+  if (reflow) snap = true;
   width = stage.clientWidth;
   height = stage.clientHeight;
   unit = Math.max(480, Math.min(960, document.documentElement.clientWidth * .65));
@@ -497,6 +530,7 @@ window.addEventListener("scroll", () => {
   if (!frame && !rewinding) frame = requestAnimationFrame(render);
 }, { passive: true });
 window.addEventListener("resize", layout);
+window.addEventListener("load", () => { calm = performance.now() + 600; });
 frames.addEventListener("load", () => { prepareAtlas(); render(); });
 prepareAtlas();
 window.addEventListener("hashchange", () => goTo(location.hash.slice(1) || "intro"));
