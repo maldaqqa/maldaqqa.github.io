@@ -144,6 +144,11 @@ const interval = (value, a, b) => clamp((value - a) / (b - a));
 const mix = (a, b, t) => a + (b - a) * t;
 const move = (x, y, scale = 1) => `translate3d(${x}px,${y}px,0) scale(${scale})`;
 const arc = (value, start, end) => (1 - Math.cos(Math.PI * interval(value, start, end))) / 2;
+// Eases in from rest over `ramp`, then keeps a steady pace that lands exactly on 1 at `end`.
+const glide = (value, start, ramp, end) => {
+  const x = value - start, pace = 1 / (end - start - ramp / 2);
+  return value >= end ? 1 : x <= 0 ? 0 : x < ramp ? pace * x * x / (2 * ramp) : pace * (x - ramp / 2);
+};
 // Critically damped spring from rest, normalised to land exactly at x = 1.
 const settle = x => (1 - (1 + 6 * x) * Math.exp(-6 * x)) / (1 - 7 * Math.exp(-6));
 // render() runs every frame; assigning inert its current value still costs a style recalculation.
@@ -268,7 +273,10 @@ function camera(t) {
   const sweep = arc(t, 0, .83);
   const rear = arc(t, .48, .86);
   const around = arc(t, .48, 1.52);
-  const zoom = interval(t, 1.58, 2.85);
+  // The pull-back is still settling when the push-in begins, so the camera turns
+  // from moving away to moving in without a stop.
+  const pull = arc(t, .48, 1.33);
+  const zoom = glide(t, 1.03, .45, 2.85);
   const tall = width <= height;
   hero.style.opacity = 1 - copy;
   identity.style.translate = `${-copy * 8}% 0`;
@@ -286,10 +294,13 @@ function camera(t) {
   const fit = Math.min(width / (tall ? 1050 : 1170), height / 940);
   const target = Math.max(width / screen.w, height / screen.h);
   const near = Math.max(width / 490, height / 390);
-  const scale = fit * (near / fit) ** (1 - around) * (target / fit) ** zoom;
+  // The pull-back stops while the laptop is still large, the frame that shows
+  // his back and the screen together, and the push-in starts from there.
+  const floor = fit * 1.3;
+  const scale = floor * (near / floor) ** (1 - pull) * (target / floor) ** zoom;
   const sw = screen.w * scale, sh = screen.h * scale;
-  const cx = width / 2 + mix(654 * scale, Math.min(width * .135, 150 * fit), around) * (1 - zoom);
-  const cy = height / 2 + mix(122 * scale, .01 * height, around) * (1 - zoom);
+  const cx = width / 2 + mix(654 * scale, Math.min(width * .135, 150 * fit), pull) * (1 - zoom);
+  const cy = height / 2 + mix(122 * scale, .01 * height, pull) * (1 - zoom);
   const left = cx - sw / 2, top = cy - sh / 2;
   const yaw = 1 - around;
   const angle = yaw === 0 ? "" : `${move(width/2, height/2)} perspective(${width * 2}px) rotateY(${yaw * 42}deg) rotateZ(${-4 * yaw}deg) ${move(-width/2,-height/2)} `;
@@ -466,10 +477,10 @@ function layout() {
   codeEnd = Math.ceil(cameraEnd + steps.length * Math.max(2.15, lineHeight / 12));
   total = codeEnd + Math.round(unit * 2.35);
   // A full rewind takes 2.2 s: the lid reopens by 0.45 s, the typing unwinds by
-  // 0.65 s, the zoom-out ends at 1.05 s, the shoulder pass at 1.6 s, then the
-  // name returns.
+  // 0.65 s, the push-in unwinds by 1.07 s, the shoulder pass ends at 1.6 s, then
+  // the name returns.
   const at = seconds => 1 - settle(seconds / 2.2);
-  knots = [[0, 0], [unit * .42, at(1.6)], [unit * 1.58, at(1.05)], [cameraEnd, at(.65)], [codeEnd, at(.45)], [total, 1]];
+  knots = [[0, 0], [unit * .42, at(1.6)], [unit * 1.28, at(1.07)], [cameraEnd, at(.65)], [codeEnd, at(.45)], [total, 1]];
   main.style.height = `calc(100dvh + ${total}px)`;
   render();
 }
