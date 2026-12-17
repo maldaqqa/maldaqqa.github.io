@@ -146,6 +146,8 @@ const move = (x, y, scale = 1) => `translate3d(${x}px,${y}px,0) scale(${scale})`
 const arc = (value, start, end) => (1 - Math.cos(Math.PI * interval(value, start, end))) / 2;
 // Critically damped spring from rest, normalised to land exactly at x = 1.
 const settle = x => (1 - (1 + 6 * x) * Math.exp(-6 * x)) / (1 - 7 * Math.exp(-6));
+// render() runs every frame; assigning inert its current value still costs a style recalculation.
+const setInert = (element, value) => { if (element.inert !== value) element.inert = value; };
 let width, height, unit, cameraEnd, codeEnd, total, viewHeight, lineHeight, panelHeight;
 let lastRow, currentChapter, lastStep = -1, frame = 0, knots = [], rewinding = 0, interrupt;
 const steps = [];
@@ -215,25 +217,47 @@ function showCode(amount) {
   position.textContent = `Ln ${index + 1}, Col ${col + 1}`;
   progress.style.transform = `translateX(${(amount - 1) * 100}%)`;
   connect.style.opacity = closing;
-  connect.inert = closing < .25;
+  setInert(connect, closing < .25);
   hint.firstChild.textContent = amount === 1 ? "Scroll to close " : "Scroll to type ";
 }
 
 // The atlas contains depth-warped samples of the original portrait only.
 // Blend adjacent samples so the camera can stop between frames in either direction.
+// It is decoded once, off the scroll path, so the first turn never waits for it.
+let atlas;
+const fade = surface?.createLinearGradient(0, 0, turn.width, 0);
+if (fade) for (const [stop, alpha] of [[0, 0], [.15, 1], [.93, 1], [1, 0]]) fade.addColorStop(stop, `rgba(0,0,0,${alpha})`);
+
+function prepareAtlas() {
+  if (atlas || reduced.matches || !surface || !frames.naturalWidth) return;
+  atlas = frames;
+  window.createImageBitmap?.(frames).then(bitmap => {
+    atlas = bitmap;
+    frames.remove();
+    surface.drawImage(bitmap, 0, 0, turn.width, turn.height, 0, 0, turn.width, turn.height);
+  }, () => {});
+}
+
 function turnPortrait(p) {
-  if (!surface || !frames.naturalWidth || p === 0 || p === 1) {
+  if (!atlas) prepareAtlas();
+  if (!surface || !atlas || p === 0 || p === 1) {
     turn.style.opacity = 0;
     return;
   }
   const at = 24 * p;
   const first = Math.floor(at);
-  const draw = i => surface.drawImage(frames, (i % 5) * turn.width, Math.floor(i / 5) * turn.height,
+  const draw = i => surface.drawImage(atlas, (i % 5) * turn.width, Math.floor(i / 5) * turn.height,
     turn.width, turn.height, 0, 0, turn.width, turn.height);
   surface.globalAlpha = 1;
   draw(first);
   surface.globalAlpha = at - first;
   draw(first + 1);
+  // Soften the side edges on the small canvas, not with a CSS mask on the scaled-up layer.
+  surface.globalAlpha = 1;
+  surface.globalCompositeOperation = "destination-in";
+  surface.fillStyle = fade;
+  surface.fillRect(0, 0, turn.width, turn.height);
+  surface.globalCompositeOperation = "source-over";
   turn.style.opacity = Math.min(1, at);
 }
 
@@ -254,6 +278,8 @@ function camera(t) {
   portrait.style.opacity = 1 - rear;
   turnPortrait(arc(t, .08, .86));
   orbit.style.opacity = 1 - copy;
+  // A thin vector drawing that scales with the photo: keep it as one layer while it shows.
+  orbit.style.willChange = copy < 1 ? "transform" : "auto";
   scene.style.setProperty("--shade", 1 - rear);
 
   const screen = { x: 608, y: 377, w: 532, h: 319 };
@@ -318,7 +344,7 @@ function closeLaptop(p) {
   const reveal = arc(p, .72, .98);
   outro.style.opacity = reveal;
   outro.style.transform = move(0, (1 - reveal) * 24);
-  outro.inert = reveal < .05;
+  setInert(outro, reveal < .05);
 }
 
 function render() {
@@ -337,11 +363,11 @@ function render() {
   } else {
     machine.style.visibility = "hidden";
     outro.style.opacity = 0;
-    outro.inert = true;
+    setInert(outro, true);
     if (t < 2.85 || ide.inert || wasClosing) camera(t);
   }
-  hero.inert = t >= .42;
-  ide.inert = t < 2.85 || finish > .06;
+  setInert(hero, t >= .42);
+  setInert(ide, t < 2.85 || finish > .06);
   const preview = rows[6].end / (steps.length - 1);
   const amount = t < 2.85 ? preview * interval(t, .95, 2.85)
     : mix(preview, 1, interval(y, cameraEnd, codeEnd));
@@ -460,7 +486,8 @@ window.addEventListener("scroll", () => {
   if (!frame && !rewinding) frame = requestAnimationFrame(render);
 }, { passive: true });
 window.addEventListener("resize", layout);
-frames.addEventListener("load", render);
+frames.addEventListener("load", () => { prepareAtlas(); render(); });
+prepareAtlas();
 window.addEventListener("hashchange", () => goTo(location.hash.slice(1) || "intro"));
 reduced.addEventListener("change", () => { window.scrollTo(0, 0); layout(); });
 layout();
@@ -469,6 +496,11 @@ document.fonts.ready.then(() => {
   layout();
   if (location.hash) goTo(location.hash.slice(1));
 });
+
+// Decode the other large images while the visitor is still reading the intro.
+(window.requestIdleCallback || (run => setTimeout(run, 300)))(() => {
+  for (const image of [desk, Object.assign(new Image(), { src: "assets/keyboard.webp" })]) image.decode?.().catch(() => {});
+}, { timeout: 2000 });
 
 // Quiet visitor count in the outro. It counts once per browser and only on the live
 // site, so previews, tests and the offline copy never change the number. Opening the
