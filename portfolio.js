@@ -17,11 +17,11 @@ export const experience = [
     role: "Acting Team Leader / Senior Software Engineer",
     dates: "Sep 2021 — Present",
     work: [
-      "I build E-Fawateercom, a real-time bill payment gateway.",
-      "I led our integration with Saudi Arabia’s SADAD system.",
-      "I connected government billers and automated billing.",
-      "I lead technical discussions and coordinate delivery.",
-      "I mentored and onboarded three engineers."
+      "Key contributor to MadfoatCom’s payment infrastructure, enhancing the E-Fawateercom real-time electronic bill presentment and payment gateway.",
+      "Led development and integration with Saudi Arabia’s SADAD payment system as an aggregator, ensuring compliance with SAMA standards.",
+      "Integrated multiple government authorities with the gateway, automating billing workflows.",
+      "Serving as Acting Team Leader while continuing hands-on backend development, leading technical discussions and supporting project delivery.",
+      "Mentored and onboarded multiple new engineers, providing technical and domain guidance to accelerate team productivity."
     ],
     impact: {
       multiCurrency: "Expansion into 3+ countries",
@@ -34,9 +34,10 @@ export const experience = [
     role: "SAP Software Developer",
     dates: "Sep 2020 — Sep 2021",
     work: [
-      "I built a sales and rebate portal that increased annual client profits by at least 15%.",
-      "I integrated SAP Business One with delivery and POS systems.",
-      "I built a self-service password reset portal."
+      "Spearheaded web portal development for sales tracking and rebate management, increasing client yearly profits by at least 15%.",
+      "Designed real-time integrations between SAP Business One and Delivery Management Systems for enhanced inventory tracking and inquiries.",
+      "Built seamless integration connecting SAP Business One with third-party POS systems, streamlining transaction processes.",
+      "Created a self-service Windows password reset portal for domain users, reducing IT support requests and improving user experience."
     ]
   }
 ];`],
@@ -63,7 +64,7 @@ export const education = [
     university: "Masaryk University",
     subject: "Informatics · Erasmus exchange",
     location: "Brno, Czech Republic",
-    selection: "One of two students chosen from my faculty"
+    selection: "Selected as one of only two students from the Faculty of Information Technology to represent JUST"
   }
 ];`],
   ["projects", "Projects", `// Outside work
@@ -76,7 +77,8 @@ export const projects = [
   {
     name: "Computergy",
     dates: "Mar 2019 — Jan 2020",
-    role: "I led a volunteer team helping IT students navigate their studies."
+    role: "Team leader",
+    summary: "Led a voluntary initiative helping IT College students at JUST navigate various aspects of their studies."
   }
 ];`],
   ["contact", "Contact", `// Get in touch
@@ -104,9 +106,23 @@ const caret = document.createElement("span");
 caret.className = "caret";
 paper.append(caret);
 
+// Keep hyphenated words such as "E-Fawateercom" together when a line wraps.
+function glue(parent, text) {
+  text.split(/(\w+(?:-\w+)+)/).forEach((part, i) => {
+    if (i % 2 === 0) return part && parent.append(part);
+    const word = document.createElement("span");
+    word.className = "keep";
+    word.textContent = part;
+    parent.append(word);
+  });
+}
+
 function addRow(line) {
   const row = document.createElement("div");
   row.className = "row";
+  // A wrapped line hangs under its own text: one column past an opening quote, two otherwise.
+  const lead = line.search(/\S/);
+  if (lead >= 0) row.style.setProperty("--hang", `${lead + (line[lead] === '"' ? 1 : 2)}ch`);
   const tokens = line.split(/(\/\/.*|"[^"]*"|\b(?:export|const)\b|\b\w+(?=:| =))/g);
   tokens.forEach((token, i) => {
     if (!token) return;
@@ -114,7 +130,7 @@ function addRow(line) {
     const span = document.createElement("span");
     span.className = token.startsWith("//") ? "comment" : token.startsWith('"') ? "literal"
       : ["export", "const"].includes(token) ? "keyword" : "name";
-    span.textContent = token;
+    glue(span, token);
     row.append(span);
   });
   paper.append(row);
@@ -176,7 +192,8 @@ function measureCode() {
   rows.forEach(({ row, line }, index) => {
     const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
     const top = row.getBoundingClientRect().top - origin.top;
-    const x = parseFloat(getComputedStyle(row).paddingLeft);
+    const style = getComputedStyle(row);
+    const x = parseFloat(style.paddingLeft) + parseFloat(style.textIndent);
     const start = steps.length;
     let col = 0, node;
     const push = (left, y) => steps.push({ index, col, x: left, y });

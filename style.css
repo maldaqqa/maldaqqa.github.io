@@ -87,10 +87,11 @@ aside .filename { padding: 10px 0 10px 36px; background: #171c27 }
 #jump { display: none }
 .viewport { flex: 1; overflow: hidden; position: relative }
 .paper { position: absolute; inset: 0 0 auto; padding: 0 3vw 0 0; font-size: clamp(.9rem,1.38vw,1.55rem); line-height: 1.72; font-weight: 430; font-variant-ligatures: none; white-space: pre-wrap; overflow-wrap: anywhere; counter-reset: line; color: #ccd6e3 }
-.row { padding-left: 5.2em; min-height: 1.72em; position: relative; counter-increment: line }
-.row::before { content: counter(line); position: absolute; left: 0; width: 3.5em; text-align: right; color: #687387; font-size: .95em }
+.row { padding-left: calc(5.2em + var(--hang, 0ch)); text-indent: calc(-1 * var(--hang, 0ch)); min-height: 1.72em; position: relative; counter-increment: line }
+.row::before { content: counter(line); position: absolute; left: 0; width: 3.5em; text-indent: 0; text-align: right; color: #687387; font-size: .95em }
 .row.current { background: #ffffff06 }
 .row.current::before { color: white }
+.keep { white-space: nowrap }
 .keyword { color: #b397ff }
 .literal { color: #a7d9b2 }
 .name { color: #88bfff }
@@ -157,7 +158,7 @@ aside .filename { padding: 10px 0 10px 36px; background: #171c27 }
   .tabs .filename { padding-inline: 16px }
   .top { display: none }
   .status { gap: 10px; padding-inline: 12px; font-size: .68rem }
-  .row { padding-left: 3.5em }
+  .row { padding-left: calc(3.5em + var(--hang, 0ch)) }
   .row::before { width: 2.6em }
   .paper { font-size: clamp(.8rem,2.2vw,1rem) }
   .connect { font-size: .93rem; padding-block: 9px }
