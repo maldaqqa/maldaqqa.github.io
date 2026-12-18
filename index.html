@@ -8,7 +8,6 @@
   <meta name="description" content="Mohammad Aldaqqa is a senior software engineer and acting team leader in Amman, Jordan, building payment systems and backend integrations at MadfoatCom.">
   <link rel="icon" href="assets/ma.svg">
   <link rel="stylesheet" href="style.css">
-  <script defer src="portfolio.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -140,6 +139,8 @@
       <p class="visitors" id="visitors"></p>
     </section>
   </main>
+  <!-- Not deferred: Safari runs deferred scripts before the stylesheet is applied, but waits for it here. -->
+  <script src="portfolio.js"></script>
   <noscript><style>.hero nav,.explore{display:none}header{justify-content:space-between}</style></noscript>
 </body>
 </html>

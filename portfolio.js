@@ -96,7 +96,7 @@ const identity = $(".identity"), scene = $(".scene"), orbit = $(".orbit");
 const frames = $(".frames"), turn = $(".turn"), surface = turn.getContext("2d");
 const machine = $(".machine"), keyboard = $(".keyboard"), bezel = $(".bezel");
 const cover = $(".cover"), lidEdge = $(".lid-edge"), baseEdge = $(".base-edge"), lidRim = $(".lid-rim");
-const reflection = $(".reflection"), outro = $(".outro");
+const reflection = $(".reflection"), outro = $(".outro"), sheet = $('link[rel="stylesheet"]');
 const ide = $(".ide"), viewport = $(".viewport"), paper = $(".paper");
 const outline = $("#outline"), jump = $("#jump"), connect = $(".connect");
 const progress = $(".progress"), position = $("#position"), hint = $(".hint");
@@ -171,6 +171,8 @@ const settle = x => (1 - (1 + 6 * x) * Math.exp(-6 * x)) / (1 - 7 * Math.exp(-6)
 const setInert = (element, value) => { if (element.inert !== value) element.inert = value; };
 let width, height, unit, cameraEnd, codeEnd, total, viewHeight, lineHeight, panelHeight;
 let lastRow, currentChapter, lastStep = -1, frame = 0, knots = [], rewinding = 0, interrupt;
+// ready: everything has been measured at least once. failed: the animation broke, so the plain résumé is shown.
+let ready = false, failed = false;
 const steps = [];
 
 // A fast fling must not skip the story. The picture trails the scroll position by
@@ -410,7 +412,23 @@ function follow(target) {
 function render() {
   cancelAnimationFrame(frame);
   frame = 0;
-  if (reduced.matches) return;
+  if (!ready || reduced.matches || failed) return;
+  try {
+    paint();
+  } catch (error) {
+    giveUp(error);
+  }
+}
+
+// A broken animation must never leave a page that cannot be scrolled: show the plain résumé instead.
+function giveUp(error) {
+  console.error(error);
+  if (failed) return;
+  failed = true;
+  layout();
+}
+
+function paint() {
   const target = Math.min(total, Math.max(0, window.scrollY));
   const y = follow(target);
   const t = y >= cameraEnd - 1 ? 2.85 : y / unit;
@@ -441,7 +459,7 @@ function goTo(id, smooth = false) {
   stopRewind();
   const chapter = chapters.find(c => c.id === id);
   if (!chapter && id !== "intro") return;
-  if (reduced.matches) {
+  if (reduced.matches || failed) {
     (chapter?.section || main).scrollIntoView();
     return;
   }
@@ -508,7 +526,17 @@ function stopRewind() {
 }
 
 function layout() {
-  const plain = reduced.matches;
+  // The stylesheet decides every size measured here, and Safari can start this script before it is applied.
+  if (!sheet.sheet) return;
+  try {
+    arrange();
+  } catch (error) {
+    giveUp(error);
+  }
+}
+
+function arrange() {
+  const plain = reduced.matches || failed;
   main.className = plain ? "plain" : "animated";
   hero.inert = false;
   ide.inert = true;
@@ -540,7 +568,11 @@ function layout() {
   // the name returns.
   const at = seconds => 1 - settle(seconds / 2.2);
   knots = [[0, 0], [unit * .42, at(1.6)], [unit * 1.28, at(1.07)], [cameraEnd, at(.65)], [codeEnd, at(.45)], [total, 1]];
-  main.style.height = `calc(100dvh + ${total}px)`;
+  // A height the browser cannot use is dropped without a word and leaves nothing to scroll.
+  if (!(total > 0)) throw new Error(`Unusable page length: ${total}`);
+  main.style.height = `calc(100vh + ${total}px)`;
+  main.style.height = `calc(100dvh + ${total}px)`; // browsers without dvh keep the line above
+  ready = true;
   render();
 }
 
@@ -561,12 +593,16 @@ frames.addEventListener("load", () => { prepareAtlas(); render(); });
 prepareAtlas();
 window.addEventListener("hashchange", () => goTo(location.hash.slice(1) || "intro"));
 reduced.addEventListener("change", () => { window.scrollTo(0, 0); layout(); });
-layout();
-document.fonts.ready.then(() => {
-  steps.length = 0;
+function boot() {
   layout();
-  if (location.hash) goTo(location.hash.slice(1));
-});
+  document.fonts.ready.then(() => {
+    steps.length = 0;
+    layout();
+    if (location.hash) goTo(location.hash.slice(1));
+  });
+}
+if (sheet.sheet) boot();
+else sheet.addEventListener("load", boot, { once: true });
 
 // Decode the other large images while the visitor is still reading the intro.
 (window.requestIdleCallback || (run => setTimeout(run, 300)))(() => {
